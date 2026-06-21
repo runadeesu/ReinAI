@@ -25,6 +25,9 @@ let app: ReturnType<typeof initializeApp> | null = null;
 let auth: ReturnType<typeof getAuth> | null = null;
 
 export function initFirebase(config: typeof firebaseConfig) {
+  if (app) {
+    return auth;
+  }
   app = initializeApp(config);
   auth = getAuth(app);
   setPersistence(auth, browserLocalPersistence);

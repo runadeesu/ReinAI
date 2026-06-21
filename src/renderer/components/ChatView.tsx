@@ -25,6 +25,7 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
   const [editContent, setEditContent] = useState('');
   const [codeWindowData, setCodeWindowData] = useState<CodeBlock | null>(null);
   const [showTemplateDropdown, setShowTemplateDropdown] = useState(false);
+  const [model, setModel] = useState('gpt-4o');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -38,6 +39,15 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
     setStreamingContent('');
     setIsStreaming(false);
   }, [chat.id]);
+
+  useEffect(() => {
+    if (!isElectron) return;
+    const loadModel = async () => {
+      const savedModel = await window.reinai.getSetting('openai_model');
+      if (savedModel) setModel(savedModel);
+    };
+    loadModel();
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -89,8 +99,8 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
       },
     };
 
-    await streamChat(history, callbacks);
-  }, [input, isStreaming, apiKeySet, chat.id, messages]);
+    await streamChat(history, callbacks, model);
+  }, [input, isStreaming, apiKeySet, chat.id, messages, model]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {

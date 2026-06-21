@@ -30,6 +30,8 @@ export default function App() {
 
   // Initialize Firebase and check settings
   useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
     const init = async () => {
       if (!isElectron) {
         setAuthChecked(true);
@@ -37,7 +39,6 @@ export default function App() {
       }
 
       try {
-        // Check if Firebase is configured
         const fbConfig = await window.reinai.getSetting('firebase_config');
         if (fbConfig) {
           const config = JSON.parse(fbConfig);
@@ -45,11 +46,11 @@ export default function App() {
             const auth = initFirebase(config);
             setFirebaseConfigured(true);
             if (auth) {
-              const unsubscribe = onAuthChange((u) => {
+              unsubscribe = onAuthChange((u) => {
                 setUser(u);
                 setAuthChecked(true);
               });
-              return () => unsubscribe();
+              return;
             }
           }
         }
@@ -60,6 +61,7 @@ export default function App() {
     };
 
     init();
+    return () => { unsubscribe?.(); };
   }, []);
 
   // Load API key
