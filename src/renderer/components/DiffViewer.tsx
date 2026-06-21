@@ -16,7 +16,7 @@ export function DiffViewer({ data }: DiffViewerProps) {
     <div className="diff-container">
       <div className="diff-header">
         <span className="diff-title">
-          {data.filename ? `Changes: ${data.filename}` : 'Code Diff'}
+          {data.filename ? `変更: ${data.filename}` : 'コード差分'}
         </span>
       </div>
       <div className="diff-body">

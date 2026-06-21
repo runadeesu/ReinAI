@@ -72,12 +72,12 @@ export function SettingsView({ onApiKeySet, onFirebaseConfigured }: SettingsView
 
   return (
     <div className="settings-container">
-      <h2 className="settings-title">Settings</h2>
+      <h2 className="settings-title">設定</h2>
 
       <div className="settings-section">
-        <h3>OpenAI API Configuration</h3>
+        <h3>OpenAI API設定</h3>
         <div className="settings-row">
-          <label>API Key</label>
+          <label>APIキー</label>
           <input
             className="form-input"
             type="password"
@@ -87,32 +87,32 @@ export function SettingsView({ onApiKeySet, onFirebaseConfigured }: SettingsView
           />
         </div>
         <div className="settings-row">
-          <label>Model</label>
+          <label>モデル</label>
           <select
             className="form-input"
             value={model}
             onChange={e => setModel(e.target.value)}
             style={{ cursor: 'pointer' }}
           >
-            <option value="gpt-4o">GPT-4o (Recommended)</option>
-            <option value="gpt-4o-mini">GPT-4o Mini (Faster)</option>
+            <option value="gpt-4o">GPT-4o（おすすめ）</option>
+            <option value="gpt-4o-mini">GPT-4o Mini（高速）</option>
             <option value="gpt-4-turbo">GPT-4 Turbo</option>
-            <option value="o1-preview">o1-preview (Advanced Reasoning)</option>
+            <option value="o1-preview">o1-preview（高度な推論）</option>
             <option value="o1-mini">o1-mini</option>
           </select>
         </div>
         <button className="settings-save-btn" onClick={handleSaveOpenAI}>
-          {saved ? 'Saved!' : 'Save API Settings'}
+          {saved ? '保存しました！' : 'API設定を保存'}
         </button>
       </div>
 
       <div className="settings-section">
-        <h3>Firebase Authentication (Optional)</h3>
+        <h3>Firebase認証（オプション）</h3>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
-          Configure Firebase for user authentication. Leave empty to skip auth.
+          Firebaseでユーザー認証を設定。空欄のままで認証をスキップ。
         </p>
         <div className="settings-row">
-          <label>API Key</label>
+          <label>APIキー</label>
           <input
             className="form-input"
             type="text"
@@ -122,7 +122,7 @@ export function SettingsView({ onApiKeySet, onFirebaseConfigured }: SettingsView
           />
         </div>
         <div className="settings-row">
-          <label>Auth Domain</label>
+          <label>認証ドメイン</label>
           <input
             className="form-input"
             type="text"
@@ -132,7 +132,7 @@ export function SettingsView({ onApiKeySet, onFirebaseConfigured }: SettingsView
           />
         </div>
         <div className="settings-row">
-          <label>Project ID</label>
+          <label>プロジェクトID</label>
           <input
             className="form-input"
             type="text"
@@ -142,7 +142,7 @@ export function SettingsView({ onApiKeySet, onFirebaseConfigured }: SettingsView
           />
         </div>
         <button className="settings-save-btn" onClick={handleSaveFirebase}>
-          {fbSaved ? 'Saved!' : 'Save Firebase Settings'}
+          {fbSaved ? '保存しました！' : 'Firebase設定を保存'}
         </button>
       </div>
     </div>

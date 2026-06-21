@@ -44,10 +44,10 @@ export function CodeBlockDisplay({ block, onOpenWindow }: CodeBlockDisplayProps)
         </span>
         <div className="code-block-actions">
           <button className={`code-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
-            {copied ? 'Copied!' : 'Copy'}
+            {copied ? 'コピーしました！' : 'コピー'}
           </button>
           <button className="code-btn" onClick={onOpenWindow}>
-            Open
+            開く
           </button>
         </div>
       </div>

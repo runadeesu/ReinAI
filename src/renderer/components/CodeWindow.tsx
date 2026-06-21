@@ -37,13 +37,13 @@ export function CodeWindow({ block, onClose }: CodeWindowProps) {
         <div className="code-window-header">
           <div className="code-window-title">
             <span style={{ color: 'var(--accent)' }}>{'\u{1F4C4}'}</span>
-            {block.filename || `${block.language} code`}
+            {block.filename || `${block.language} コード`}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className={`code-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
-              {copied ? 'Copied!' : 'Copy All'}
+              {copied ? 'コピーしました！' : 'すべてコピー'}
             </button>
-            <button className="code-btn" onClick={onClose}>Close</button>
+            <button className="code-btn" onClick={onClose}>閉じる</button>
           </div>
         </div>
         <div className="code-window-body">

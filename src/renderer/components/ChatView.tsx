@@ -218,7 +218,7 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
           className={`main-tab ${showTerminal ? 'active' : ''}`}
           onClick={() => setShowTerminal(!showTerminal)}
         >
-          {'>_'} Terminal
+          {'>_'} ターミナル
         </button>
       </div>
 
@@ -227,26 +227,26 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
         {messages.map(msg => (
           <div key={msg.id} className={`message ${msg.role}`}>
             <div className="message-header">
-              <span className="message-role">{msg.role === 'user' ? 'You' : 'ReinAI'}</span>
+              <span className="message-role">{msg.role === 'user' ? 'あなた' : 'ReinAI'}</span>
               <div className="message-actions">
                 <button
                   className="message-action-btn"
                   onClick={() => handleCopyMessage(msg.content)}
-                  title="Copy"
+                  title="コピー"
                 >
                   {'\u{1F4CB}'}
                 </button>
                 <button
                   className="message-action-btn"
                   onClick={() => { setEditingMessageId(msg.id); setEditContent(msg.content); }}
-                  title="Edit"
+                  title="編集"
                 >
                   {'\u270F'}
                 </button>
                 <button
                   className="message-action-btn"
                   onClick={() => handleDeleteMessage(msg.id)}
-                  title="Delete"
+                  title="削除"
                 >
                   {'\u{1F5D1}'}
                 </button>
@@ -262,8 +262,8 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
                   autoFocus
                 />
                 <div className="edit-actions">
-                  <button className="modal-btn secondary" onClick={() => setEditingMessageId(null)}>Cancel</button>
-                  <button className="modal-btn primary" onClick={() => handleEditMessage(msg.id)}>Save</button>
+                  <button className="modal-btn secondary" onClick={() => setEditingMessageId(null)}>キャンセル</button>
+                  <button className="modal-btn primary" onClick={() => handleEditMessage(msg.id)}>保存</button>
                 </div>
               </div>
             ) : (
@@ -310,19 +310,19 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
       <div className="chat-input-area">
         {!apiKeySet && (
           <div style={{ marginBottom: 8, padding: '8px 12px', background: 'rgba(255, 167, 38, 0.1)', border: '1px solid rgba(255, 167, 38, 0.3)', borderRadius: 'var(--radius)', color: 'var(--warning)', fontSize: 13 }}>
-            OpenAI API key not set. Go to Settings to configure.
+            OpenAI APIキーが設定されていません。設定から設定してください。
           </div>
         )}
         <div className="chat-input-wrapper">
           <div className="chat-input-toolbar">
-            <button className="chat-toolbar-btn" onClick={handleFileAttach} title="Attach file">
+            <button className="chat-toolbar-btn" onClick={handleFileAttach} title="ファイル添付">
               {'\u{1F4CE}'}
             </button>
             <div style={{ position: 'relative' }}>
               <button
                 className="chat-toolbar-btn"
                 onClick={() => setShowTemplateDropdown(!showTemplateDropdown)}
-                title="Templates"
+                title="テンプレート"
               >
                 {'\u{1F4DD}'}
               </button>
@@ -353,7 +353,7 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
           <textarea
             ref={textareaRef}
             className="chat-input"
-            placeholder={apiKeySet ? "Send a message to ReinAI..." : "Configure API key in Settings first..."}
+            placeholder={apiKeySet ? "ReinAIにメッセージを送信..." : "先に設定からAPIキーを設定してください..."}
             value={input}
             onChange={e => { setInput(e.target.value); autoResize(e.target); }}
             onKeyDown={handleKeyDown}

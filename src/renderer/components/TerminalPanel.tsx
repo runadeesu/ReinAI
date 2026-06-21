@@ -77,14 +77,14 @@ export function TerminalPanel({ onExecute }: TerminalPanelProps) {
     <div className="terminal-container">
       <div className="terminal-header">
         <span className="terminal-title">
-          {'>_'} Terminal (Codex Mode)
+          {'>_'} ターミナル（Codexモード）
         </span>
         <button
           className="code-btn"
           onClick={() => setLines([])}
           style={{ fontSize: 11 }}
         >
-          Clear
+          クリア
         </button>
       </div>
       <div className="terminal-body" ref={bodyRef} onClick={() => inputRef.current?.focus()}>
@@ -106,7 +106,7 @@ export function TerminalPanel({ onExecute }: TerminalPanelProps) {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={isRunning ? 'Running...' : 'Enter command...'}
+          placeholder={isRunning ? '実行中...' : 'コマンドを入力...'}
           disabled={isRunning}
           autoFocus
         />

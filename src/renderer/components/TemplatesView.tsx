@@ -55,7 +55,7 @@ export function TemplatesView({ templates, onReload, onSelect }: TemplatesViewPr
   return (
     <div className="templates-container">
       <div className="templates-header">
-        <h2 className="settings-title" style={{ marginBottom: 0 }}>Prompt Templates</h2>
+        <h2 className="settings-title" style={{ marginBottom: 0 }}>プロンプトテンプレート</h2>
         <button
           className="new-btn"
           style={{ width: 'auto', padding: '8px 16px' }}
@@ -67,24 +67,24 @@ export function TemplatesView({ templates, onReload, onSelect }: TemplatesViewPr
             setCategory('general');
           }}
         >
-          + New Template
+          + 新規テンプレート
         </button>
       </div>
 
       {showCreate && (
         <div className="settings-section" style={{ marginBottom: 20 }}>
-          <h3>{editingId ? 'Edit Template' : 'Create Template'}</h3>
+          <h3>{editingId ? 'テンプレート編集' : 'テンプレート作成'}</h3>
           <div className="settings-row">
-            <label>Name</label>
+            <label>名前</label>
             <input
               className="form-input"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="Template name"
+              placeholder="テンプレート名"
             />
           </div>
           <div className="settings-row">
-            <label>Category</label>
+            <label>カテゴリ</label>
             <select
               className="form-input"
               value={category}
@@ -97,24 +97,24 @@ export function TemplatesView({ templates, onReload, onSelect }: TemplatesViewPr
             </select>
           </div>
           <div className="settings-row">
-            <label>Prompt Content</label>
+            <label>プロンプト内容</label>
             <textarea
               className="edit-textarea"
               value={content}
               onChange={e => setContent(e.target.value)}
-              placeholder="Enter your prompt template..."
+              placeholder="プロンプトテンプレートを入力..."
               style={{ minHeight: 120 }}
             />
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="settings-save-btn" onClick={editingId ? handleUpdate : handleCreate}>
-              {editingId ? 'Update' : 'Create'}
+              {editingId ? '更新' : '作成'}
             </button>
             <button
               className="modal-btn secondary"
               onClick={() => { setShowCreate(false); setEditingId(null); }}
             >
-              Cancel
+              キャンセル
             </button>
           </div>
         </div>
@@ -134,14 +134,14 @@ export function TemplatesView({ templates, onReload, onSelect }: TemplatesViewPr
                 style={{ fontSize: 11 }}
                 onClick={e => { e.stopPropagation(); startEdit(template); }}
               >
-                Edit
+                編集
               </button>
               <button
                 className="code-btn"
                 style={{ fontSize: 11, color: 'var(--error)' }}
                 onClick={e => { e.stopPropagation(); handleDelete(template.id); }}
               >
-                Delete
+                削除
               </button>
             </div>
           </div>
@@ -150,8 +150,8 @@ export function TemplatesView({ templates, onReload, onSelect }: TemplatesViewPr
 
       {templates.length === 0 && !showCreate && (
         <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
-          <p style={{ fontSize: 16, marginBottom: 8 }}>No templates yet</p>
-          <p style={{ fontSize: 13 }}>Create templates to quickly reuse your favorite prompts</p>
+          <p style={{ fontSize: 16, marginBottom: 8 }}>テンプレートがありません</p>
+          <p style={{ fontSize: 13 }}>テンプレートを作成して、お気に入りのプロンプトを素早く再利用</p>
         </div>
       )}
     </div>

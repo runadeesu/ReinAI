@@ -23,30 +23,30 @@ export function AuthView({ onSkip }: AuthViewProps) {
     try {
       if (mode === 'register') {
         if (password !== confirmPassword) {
-          setError('Passwords do not match');
+          setError('パスワードが一致しません');
           setLoading(false);
           return;
         }
         if (password.length < 6) {
-          setError('Password must be at least 6 characters');
+          setError('パスワードは6文字以上で入力してください');
           setLoading(false);
           return;
         }
         await registerUser(email, password);
-        setSuccess('Account created! Check your email for verification.');
+        setSuccess('アカウントが作成されました！メールで確認してください。');
       } else {
         await loginUser(email, password);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'An error occurred';
       if (message.includes('auth/email-already-in-use')) {
-        setError('This email is already registered');
+        setError('このメールアドレスは既に登録されています');
       } else if (message.includes('auth/invalid-credential') || message.includes('auth/wrong-password')) {
-        setError('Invalid email or password');
+        setError('メールアドレスまたはパスワードが正しくありません');
       } else if (message.includes('auth/user-not-found')) {
-        setError('No account found with this email');
+        setError('このメールアドレスのアカウントが見つかりません');
       } else if (message.includes('auth/too-many-requests')) {
-        setError('Too many attempts. Please try again later');
+        setError('試行回数が多すぎます。しばらくしてから再試行してください');
       } else {
         setError(message);
       }
@@ -57,9 +57,9 @@ export function AuthView({ onSkip }: AuthViewProps) {
   const handleResendVerification = async () => {
     try {
       await resendVerification();
-      setSuccess('Verification email sent!');
+      setSuccess('確認メールを送信しました！');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send verification email');
+      setError(err instanceof Error ? err.message : '確認メールの送信に失敗しました');
     }
   };
 
@@ -68,7 +68,7 @@ export function AuthView({ onSkip }: AuthViewProps) {
       <div className="auth-card">
         <div className="auth-logo">
           <h1>ReinAI</h1>
-          <p>AI-Powered Code Assistant</p>
+          <p>AI搭載コードアシスタント</p>
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -76,7 +76,7 @@ export function AuthView({ onSkip }: AuthViewProps) {
           {success && <div className="auth-success">{success}</div>}
 
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label">メールアドレス</label>
             <input
               className="form-input"
               type="email"
@@ -88,63 +88,63 @@ export function AuthView({ onSkip }: AuthViewProps) {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label">パスワード</label>
             <input
               className="form-input"
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              placeholder="Enter password"
+              placeholder="パスワードを入力"
               required
             />
           </div>
 
           {mode === 'register' && (
             <div className="form-group">
-              <label className="form-label">Confirm Password</label>
+              <label className="form-label">パスワード確認</label>
               <input
                 className="form-input"
                 type="password"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                placeholder="Confirm password"
+                placeholder="パスワードを再入力"
                 required
               />
             </div>
           )}
 
           <button className="auth-btn" type="submit" disabled={loading}>
-            {loading ? 'Processing...' : mode === 'login' ? 'Login' : 'Create Account'}
+            {loading ? '処理中...' : mode === 'login' ? 'ログイン' : 'アカウント作成'}
           </button>
         </form>
 
         <div className="auth-link">
           {mode === 'login' ? (
             <>
-              Don&apos;t have an account?{' '}
+              アカウントをお持ちでない方は{' '}
               <button onClick={() => { setMode('register'); setError(''); setSuccess(''); }}>
-                Register
+                新規登録
               </button>
             </>
           ) : (
             <>
-              Already have an account?{' '}
+              アカウントをお持ちの方は{' '}
               <button onClick={() => { setMode('login'); setError(''); setSuccess(''); }}>
-                Login
+                ログイン
               </button>
             </>
           )}
         </div>
 
-        {success && success.includes('verification') && (
+        {success && success.includes('\u78ba\u8a8d') && (
           <div className="auth-link" style={{ marginTop: 8 }}>
-            <button onClick={handleResendVerification}>Resend verification email</button>
+            <button onClick={handleResendVerification}>確認メールを再送信</button>
           </div>
         )}
 
         <div className="auth-link" style={{ marginTop: 16 }}>
           <button onClick={onSkip} style={{ color: 'var(--text-muted)' }}>
-            Skip login and continue
+            ログインをスキップして続行
           </button>
         </div>
       </div>

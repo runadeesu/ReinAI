@@ -67,13 +67,13 @@ export function Sidebar({
           className={`sidebar-tab ${tab === 'projects' ? 'active' : ''}`}
           onClick={() => setTab('projects')}
         >
-          Projects
+          プロジェクト
         </button>
         <button
           className={`sidebar-tab ${tab === 'chats' ? 'active' : ''}`}
           onClick={() => { setTab('chats'); }}
         >
-          Chats
+          チャット
         </button>
       </div>
 
@@ -86,7 +86,7 @@ export function Sidebar({
                   <input
                     className="form-input"
                     style={{ flex: 1, padding: '6px 10px', fontSize: 13 }}
-                    placeholder="Project name..."
+                    placeholder="プロジェクト名..."
                     value={newProjectName}
                     onChange={e => setNewProjectName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleCreateProject()}
@@ -97,7 +97,7 @@ export function Sidebar({
                 </div>
               ) : (
                 <button className="new-btn" onClick={() => setShowNewProject(true)}>
-                  + New Project
+                  + 新規プロジェクト
                 </button>
               )}
             </div>
@@ -123,10 +123,10 @@ export function Sidebar({
                     <span className="sidebar-item-text">{project.name}</span>
                   )}
                   <span className="sidebar-item-actions">
-                    <button className="sidebar-action-btn" onClick={e => { e.stopPropagation(); handleStartRename(project.id, project.name); }} title="Rename">
+                    <button className="sidebar-action-btn" onClick={e => { e.stopPropagation(); handleStartRename(project.id, project.name); }} title="名前変更">
                       &#9998;
                     </button>
-                    <button className="sidebar-action-btn delete" onClick={e => { e.stopPropagation(); onDeleteProject(project.id); }} title="Delete">
+                    <button className="sidebar-action-btn delete" onClick={e => { e.stopPropagation(); onDeleteProject(project.id); }} title="削除">
                       &#128465;
                     </button>
                   </span>
@@ -136,7 +136,7 @@ export function Sidebar({
 
             {projects.length === 0 && (
               <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                Create a project to get started
+                プロジェクトを作成して始めましょう
               </div>
             )}
           </>
@@ -147,8 +147,8 @@ export function Sidebar({
             {activeProject ? (
               <>
                 <div style={{ marginBottom: 8 }}>
-                  <button className="new-btn" onClick={() => onCreateChat('New Chat')}>
-                    + New Chat
+                  <button className="new-btn" onClick={() => onCreateChat('新規チャット')}>
+                    + 新規チャット
                   </button>
                 </div>
                 <div style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>
@@ -175,10 +175,10 @@ export function Sidebar({
                       <span className="sidebar-item-text">{chat.title}</span>
                     )}
                     <span className="sidebar-item-actions">
-                      <button className="sidebar-action-btn" onClick={e => { e.stopPropagation(); handleStartRename(chat.id, chat.title); }} title="Rename">
+                      <button className="sidebar-action-btn" onClick={e => { e.stopPropagation(); handleStartRename(chat.id, chat.title); }} title="名前変更">
                         &#9998;
                       </button>
-                      <button className="sidebar-action-btn delete" onClick={e => { e.stopPropagation(); onDeleteChat(chat.id); }} title="Delete">
+                      <button className="sidebar-action-btn delete" onClick={e => { e.stopPropagation(); onDeleteChat(chat.id); }} title="削除">
                         &#128465;
                       </button>
                     </span>
@@ -186,13 +186,13 @@ export function Sidebar({
                 ))}
                 {chats.length === 0 && (
                   <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                    No chats yet. Create one!
+                    チャットがありません。作成してください！
                   </div>
                 )}
               </>
             ) : (
               <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                Select a project first
+                先にプロジェクトを選択してください
               </div>
             )}
           </>
@@ -206,19 +206,19 @@ export function Sidebar({
           onClick={() => onNavigate('templates')}
         >
           <span className="sidebar-item-icon">{'\u{1F4DD}'}</span>
-          <span className="sidebar-item-text">Templates</span>
+          <span className="sidebar-item-text">テンプレート</span>
         </button>
         <button
           className={`sidebar-item ${currentView === 'settings' ? 'active' : ''}`}
           onClick={() => onNavigate('settings')}
         >
           <span className="sidebar-item-icon">{'\u2699'}</span>
-          <span className="sidebar-item-text">Settings</span>
+          <span className="sidebar-item-text">設定</span>
         </button>
         {user && (
           <button className="sidebar-item" onClick={onLogout}>
             <span className="sidebar-item-icon">{'\u{1F6AA}'}</span>
-            <span className="sidebar-item-text">Logout ({user.email?.split('@')[0]})</span>
+            <span className="sidebar-item-text">ログアウト ({user.email?.split('@')[0]})</span>
           </button>
         )}
       </div>
