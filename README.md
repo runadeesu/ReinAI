@@ -1,0 +1,1 @@
+# ReinAI\n\nAI-powered code assistant desktop application.
