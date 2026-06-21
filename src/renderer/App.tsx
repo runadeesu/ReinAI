@@ -7,7 +7,7 @@ import { TemplatesView } from './components/TemplatesView';
 import { AuthView } from './components/AuthView';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { initFirebase, onAuthChange, logoutUser } from './utils/firebase';
-import { initOpenAI } from './utils/openai';
+import { initOpenAI, initGemini, setProvider } from './utils/openai';
 import type { Project, Chat, Template } from './types';
 import type { User } from 'firebase/auth';
 
@@ -64,14 +64,29 @@ export default function App() {
     return () => { unsubscribe?.(); };
   }, []);
 
-  // Load API key
+  // Load AI provider and API key
   useEffect(() => {
     if (!isElectron) return;
     const loadApiKey = async () => {
-      const apiKey = await window.reinai.getSetting('openai_api_key');
-      if (apiKey) {
-        initOpenAI(apiKey);
-        setApiKeySet(true);
+      const provider = await window.reinai.getSetting('ai_provider');
+      if (provider === 'openai' || provider === 'gemini') {
+        setProvider(provider);
+      } else {
+        setProvider('gemini');
+      }
+
+      if (provider === 'openai') {
+        const apiKey = await window.reinai.getSetting('openai_api_key');
+        if (apiKey) {
+          initOpenAI(apiKey);
+          setApiKeySet(true);
+        }
+      } else {
+        const geminiKey = await window.reinai.getSetting('gemini_api_key');
+        if (geminiKey) {
+          initGemini(geminiKey);
+          setApiKeySet(true);
+        }
       }
     };
     loadApiKey();
@@ -246,7 +261,7 @@ export default function App() {
             <WelcomeScreen
               onNewChat={() => {
                 if (activeProject) {
-                  handleCreateChat('New Chat');
+                  handleCreateChat('\u65b0\u898f\u30c1\u30e3\u30c3\u30c8');
                 }
               }}
               onOpenSettings={() => setMainView('settings')}

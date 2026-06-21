@@ -1,17 +1,33 @@
 import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
-let client: OpenAI | null = null;
+let openaiClient: OpenAI | null = null;
+let geminiClient: GoogleGenerativeAI | null = null;
+let activeProvider: 'openai' | 'gemini' = 'gemini';
+
+export function setProvider(provider: 'openai' | 'gemini') {
+  activeProvider = provider;
+}
+
+export function getProvider(): 'openai' | 'gemini' {
+  return activeProvider;
+}
 
 export function initOpenAI(apiKey: string) {
-  client = new OpenAI({
+  openaiClient = new OpenAI({
     apiKey,
     dangerouslyAllowBrowser: true,
   });
-  return client;
+  return openaiClient;
+}
+
+export function initGemini(apiKey: string) {
+  geminiClient = new GoogleGenerativeAI(apiKey);
+  return geminiClient;
 }
 
 export function getOpenAIClient() {
-  return client;
+  return openaiClient;
 }
 
 const SYSTEM_PROMPT = `You are ReinAI, an advanced AI coding assistant specialized in:
@@ -50,9 +66,21 @@ export interface StreamCallbacks {
 export async function streamChat(
   messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
   callbacks: StreamCallbacks,
-  model: string = 'gpt-4o'
+  model: string = activeProvider === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o'
 ) {
-  if (!client) throw new Error('OpenAI not initialized');
+  if (activeProvider === 'gemini') {
+    await streamChatGemini(messages, callbacks, model);
+  } else {
+    await streamChatOpenAI(messages, callbacks, model);
+  }
+}
+
+async function streamChatOpenAI(
+  messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
+  callbacks: StreamCallbacks,
+  model: string
+) {
+  if (!openaiClient) throw new Error('OpenAI not initialized');
 
   const allMessages = [
     { role: 'system' as const, content: SYSTEM_PROMPT },
@@ -60,7 +88,7 @@ export async function streamChat(
   ];
 
   try {
-    const stream = await client.chat.completions.create({
+    const stream = await openaiClient.chat.completions.create({
       model,
       messages: allMessages,
       stream: true,
@@ -82,37 +110,31 @@ export async function streamChat(
   }
 }
 
-export async function executeCodexStyle(
-  instruction: string,
-  context: string,
+async function streamChatGemini(
+  messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>,
   callbacks: StreamCallbacks,
-  model: string = 'gpt-4o'
+  model: string
 ) {
-  if (!client) throw new Error('OpenAI not initialized');
-
-  const messages = [
-    {
-      role: 'system' as const,
-      content: `${SYSTEM_PROMPT}\n\nYou are now in PC operation mode. The user wants you to help execute tasks on their computer. Provide shell commands, scripts, and file operations. Always explain what each command does before suggesting it. Wrap commands in \`\`\`bash blocks.`,
-    },
-    {
-      role: 'user' as const,
-      content: `Context:\n${context}\n\nInstruction: ${instruction}`,
-    },
-  ];
+  if (!geminiClient) throw new Error('Gemini not initialized');
 
   try {
-    const stream = await client.chat.completions.create({
+    const genModel = geminiClient.getGenerativeModel({
       model,
-      messages,
-      stream: true,
-      temperature: 0.2,
-      max_tokens: 16384,
+      systemInstruction: SYSTEM_PROMPT,
     });
 
+    const history = messages.slice(0, -1).map(m => ({
+      role: m.role === 'assistant' ? 'model' as const : 'user' as const,
+      parts: [{ text: m.content }],
+    }));
+
+    const lastMessage = messages[messages.length - 1];
+    const chat = genModel.startChat({ history });
+    const result = await chat.sendMessageStream(lastMessage.content);
+
     let fullText = '';
-    for await (const chunk of stream) {
-      const token = chunk.choices[0]?.delta?.content || '';
+    for await (const chunk of result.stream) {
+      const token = chunk.text();
       if (token) {
         fullText += token;
         callbacks.onToken(token);
@@ -122,4 +144,20 @@ export async function executeCodexStyle(
   } catch (error) {
     callbacks.onError(error instanceof Error ? error : new Error(String(error)));
   }
+}
+
+export async function executeCodexStyle(
+  instruction: string,
+  context: string,
+  callbacks: StreamCallbacks,
+  model: string = activeProvider === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o'
+) {
+  const messages = [
+    {
+      role: 'user' as const,
+      content: `You are now in PC operation mode. The user wants you to help execute tasks on their computer. Provide shell commands, scripts, and file operations. Always explain what each command does before suggesting it. Wrap commands in \`\`\`bash blocks.\n\nContext:\n${context}\n\nInstruction: ${instruction}`,
+    },
+  ];
+
+  await streamChat(messages, callbacks, model);
 }

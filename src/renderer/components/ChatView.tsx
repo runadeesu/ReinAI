@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { streamChat } from '../utils/openai';
+import { streamChat, getProvider } from '../utils/openai';
 import { CodeBlockDisplay } from './CodeBlockDisplay';
 import { DiffViewer } from './DiffViewer';
 import { CodeWindow } from './CodeWindow';
@@ -25,7 +25,7 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
   const [editContent, setEditContent] = useState('');
   const [codeWindowData, setCodeWindowData] = useState<CodeBlock | null>(null);
   const [showTemplateDropdown, setShowTemplateDropdown] = useState(false);
-  const [model, setModel] = useState('gpt-4o');
+  const [model, setModel] = useState('gemini-2.0-flash');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -43,7 +43,9 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
   useEffect(() => {
     if (!isElectron) return;
     const loadModel = async () => {
-      const savedModel = await window.reinai.getSetting('openai_model');
+      const provider = getProvider();
+      const modelKey = provider === 'gemini' ? 'gemini_model' : 'openai_model';
+      const savedModel = await window.reinai.getSetting(modelKey);
       if (savedModel) setModel(savedModel);
     };
     loadModel();
@@ -310,7 +312,7 @@ export function ChatView({ chat, apiKeySet, templates }: ChatViewProps) {
       <div className="chat-input-area">
         {!apiKeySet && (
           <div style={{ marginBottom: 8, padding: '8px 12px', background: 'rgba(255, 167, 38, 0.1)', border: '1px solid rgba(255, 167, 38, 0.3)', borderRadius: 'var(--radius)', color: 'var(--warning)', fontSize: 13 }}>
-            OpenAI APIキーが設定されていません。設定から設定してください。
+            APIキーが設定されていません。設定からAPIキーを設定してください。
           </div>
         )}
         <div className="chat-input-wrapper">

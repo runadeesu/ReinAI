@@ -21,7 +21,7 @@ export function WelcomeScreen({ onNewChat, onOpenSettings, onOpenTemplates, hasP
           <div className="welcome-action-card" onClick={onOpenSettings}>
             <div className="welcome-action-icon">{'\u2699'}</div>
             <div className="welcome-action-title">APIキー設定</div>
-            <div className="welcome-action-desc">OpenAI APIを設定してチャットを開始</div>
+            <div className="welcome-action-desc">Gemini（無料）またはOpenAIのAPIキーを設定</div>
           </div>
         )}
 
