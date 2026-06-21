@@ -40,8 +40,9 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   db = new DatabaseManager();
+  await db.init();
   fileReader = new FileReader();
   terminalManager = new TerminalManager();
 

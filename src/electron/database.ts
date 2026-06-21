@@ -1,5 +1,6 @@
-import Database from 'better-sqlite3';
+import initSqlJs, { Database as SqlJsDatabase } from 'sql.js';
 import path from 'path';
+import fs from 'fs';
 import { app } from 'electron';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -35,17 +36,61 @@ export interface Template {
 }
 
 export class DatabaseManager {
-  private db: Database.Database;
+  private db!: SqlJsDatabase;
+  private dbPath: string;
 
   constructor() {
-    const dbPath = path.join(app.getPath('userData'), 'reinai.db');
-    this.db = new Database(dbPath);
-    this.db.pragma('journal_mode = WAL');
-    this.db.pragma('foreign_keys = ON');
-    this.initialize();
+    this.dbPath = path.join(app.getPath('userData'), 'reinai.db');
   }
 
-  private initialize() {
+  async init(): Promise<void> {
+    const SQL = await initSqlJs();
+
+    if (fs.existsSync(this.dbPath)) {
+      const buffer = fs.readFileSync(this.dbPath);
+      this.db = new SQL.Database(buffer);
+    } else {
+      this.db = new SQL.Database();
+    }
+
+    this.db.run('PRAGMA foreign_keys = ON');
+    this.initializeTables();
+  }
+
+  private save(): void {
+    const data = this.db.export();
+    const buffer = Buffer.from(data);
+    fs.writeFileSync(this.dbPath, buffer);
+  }
+
+  private queryAll<T>(sql: string, params?: unknown[]): T[] {
+    const stmt = this.db.prepare(sql);
+    if (params) stmt.bind(params);
+    const results: T[] = [];
+    while (stmt.step()) {
+      results.push(stmt.getAsObject() as T);
+    }
+    stmt.free();
+    return results;
+  }
+
+  private queryOne<T>(sql: string, params?: unknown[]): T | undefined {
+    const stmt = this.db.prepare(sql);
+    if (params) stmt.bind(params);
+    let result: T | undefined;
+    if (stmt.step()) {
+      result = stmt.getAsObject() as T;
+    }
+    stmt.free();
+    return result;
+  }
+
+  private execute(sql: string, params?: unknown[]): void {
+    this.db.run(sql, params);
+    this.save();
+  }
+
+  private initializeTables() {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS projects (
         id TEXT PRIMARY KEY,
@@ -85,93 +130,94 @@ export class DatabaseManager {
         value TEXT NOT NULL
       );
     `);
+    this.save();
   }
 
   // Projects
   getProjects(): Project[] {
-    return this.db.prepare('SELECT * FROM projects ORDER BY updated_at DESC').all() as Project[];
+    return this.queryAll<Project>('SELECT * FROM projects ORDER BY updated_at DESC');
   }
 
   createProject(name: string): Project {
     const id = uuidv4();
-    this.db.prepare('INSERT INTO projects (id, name) VALUES (?, ?)').run(id, name);
-    return this.db.prepare('SELECT * FROM projects WHERE id = ?').get(id) as Project;
+    this.execute('INSERT INTO projects (id, name) VALUES (?, ?)', [id, name]);
+    return this.queryOne<Project>('SELECT * FROM projects WHERE id = ?', [id])!;
   }
 
   deleteProject(id: string): void {
-    this.db.prepare('DELETE FROM projects WHERE id = ?').run(id);
+    this.execute('DELETE FROM projects WHERE id = ?', [id]);
   }
 
   renameProject(id: string, name: string): void {
-    this.db.prepare('UPDATE projects SET name = ?, updated_at = datetime(\'now\') WHERE id = ?').run(name, id);
+    this.execute("UPDATE projects SET name = ?, updated_at = datetime('now') WHERE id = ?", [name, id]);
   }
 
   // Chats
   getChats(projectId: string): Chat[] {
-    return this.db.prepare('SELECT * FROM chats WHERE project_id = ? ORDER BY updated_at DESC').all(projectId) as Chat[];
+    return this.queryAll<Chat>('SELECT * FROM chats WHERE project_id = ? ORDER BY updated_at DESC', [projectId]);
   }
 
   createChat(projectId: string, title: string): Chat {
     const id = uuidv4();
-    this.db.prepare('INSERT INTO chats (id, project_id, title) VALUES (?, ?, ?)').run(id, projectId, title);
-    this.db.prepare('UPDATE projects SET updated_at = datetime(\'now\') WHERE id = ?').run(projectId);
-    return this.db.prepare('SELECT * FROM chats WHERE id = ?').get(id) as Chat;
+    this.execute('INSERT INTO chats (id, project_id, title) VALUES (?, ?, ?)', [id, projectId, title]);
+    this.execute("UPDATE projects SET updated_at = datetime('now') WHERE id = ?", [projectId]);
+    return this.queryOne<Chat>('SELECT * FROM chats WHERE id = ?', [id])!;
   }
 
   deleteChat(id: string): void {
-    this.db.prepare('DELETE FROM chats WHERE id = ?').run(id);
+    this.execute('DELETE FROM chats WHERE id = ?', [id]);
   }
 
   renameChat(id: string, title: string): void {
-    this.db.prepare('UPDATE chats SET title = ?, updated_at = datetime(\'now\') WHERE id = ?').run(title, id);
+    this.execute("UPDATE chats SET title = ?, updated_at = datetime('now') WHERE id = ?", [title, id]);
   }
 
   // Messages
   getMessages(chatId: string): Message[] {
-    return this.db.prepare('SELECT * FROM messages WHERE chat_id = ? ORDER BY created_at ASC').all(chatId) as Message[];
+    return this.queryAll<Message>('SELECT * FROM messages WHERE chat_id = ? ORDER BY created_at ASC', [chatId]);
   }
 
   addMessage(chatId: string, role: string, content: string): Message {
     const id = uuidv4();
-    this.db.prepare('INSERT INTO messages (id, chat_id, role, content) VALUES (?, ?, ?, ?)').run(id, chatId, role, content);
-    this.db.prepare('UPDATE chats SET updated_at = datetime(\'now\') WHERE id = ?').run(chatId);
-    return this.db.prepare('SELECT * FROM messages WHERE id = ?').get(id) as Message;
+    this.execute('INSERT INTO messages (id, chat_id, role, content) VALUES (?, ?, ?, ?)', [id, chatId, role, content]);
+    this.execute("UPDATE chats SET updated_at = datetime('now') WHERE id = ?", [chatId]);
+    return this.queryOne<Message>('SELECT * FROM messages WHERE id = ?', [id])!;
   }
 
   updateMessage(id: string, content: string): void {
-    this.db.prepare('UPDATE messages SET content = ? WHERE id = ?').run(content, id);
+    this.execute('UPDATE messages SET content = ? WHERE id = ?', [content, id]);
   }
 
   deleteMessage(id: string): void {
-    this.db.prepare('DELETE FROM messages WHERE id = ?').run(id);
+    this.execute('DELETE FROM messages WHERE id = ?', [id]);
   }
 
   // Templates
   getTemplates(): Template[] {
-    return this.db.prepare('SELECT * FROM templates ORDER BY created_at DESC').all() as Template[];
+    return this.queryAll<Template>('SELECT * FROM templates ORDER BY created_at DESC');
   }
 
   createTemplate(name: string, content: string, category: string): Template {
     const id = uuidv4();
-    this.db.prepare('INSERT INTO templates (id, name, content, category) VALUES (?, ?, ?, ?)').run(id, name, content, category);
-    return this.db.prepare('SELECT * FROM templates WHERE id = ?').get(id) as Template;
+    this.execute('INSERT INTO templates (id, name, content, category) VALUES (?, ?, ?, ?)', [id, name, content, category]);
+    return this.queryOne<Template>('SELECT * FROM templates WHERE id = ?', [id])!;
   }
 
   deleteTemplate(id: string): void {
-    this.db.prepare('DELETE FROM templates WHERE id = ?').run(id);
+    this.execute('DELETE FROM templates WHERE id = ?', [id]);
   }
 
   updateTemplate(id: string, name: string, content: string, category: string): void {
-    this.db.prepare('UPDATE templates SET name = ?, content = ?, category = ? WHERE id = ?').run(name, content, category, id);
+    this.execute('UPDATE templates SET name = ?, content = ?, category = ? WHERE id = ?', [name, content, category, id]);
   }
 
   // Settings
   getSetting(key: string): string | null {
-    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
+    const row = this.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [key]);
     return row ? row.value : null;
   }
 
   setSetting(key: string, value: string): void {
-    this.db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, value);
+    this.execute('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value]);
   }
 }
